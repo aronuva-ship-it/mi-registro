@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>SarterinhoKing</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: #f3f4f6;
+    color: #111827;
+  }
+  header {
+    background: #1f2937;
+    color: #fff;
+    padding: 16px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 20px; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  label { display: block; font-size: 13px; margin-bottom: 8px; color: #374151; }
+  input, select, textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+  .row { display: flex; gap: 8px; }
+  .row > * { flex: 1; }
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button.secundario { background: #6b7280; }
+  button.peligro { background: #dc2626; padding: 6px 10px; width: auto; font-size: 13px; }
+  .resumen { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .caja { background: #f9fafb; border-radius: 8px; padding: 10px; text-align: center; }
+  .caja small { color: #6b7280; display: block; font-size: 12px; }
+  .caja strong { font-size: 18px; }
+  .positivo { color: #059669; }
+  .negativo { color: #dc2626; }
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #e5e7eb;
+    gap: 8px;
+  }
+  .item:last-child { border-bottom: none; }
+  .item small { color: #6b7280; }
+  .filtros { display: flex; gap: 6px; margin-bottom: 8px; }
+  .filtros button { background: #e5e7eb; color: #111827; padding: 8px; font-size: 14px; }
+  .filtros button.activo { background: #2563eb; color: #fff; }
+  .vacio { text-align: center; color: #6b7280; padding: 12px; }
+  .ltc-precio { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .ltc-precio strong { font-size: 26px; }
+  #ltc-cambio { font-size: 15px; font-weight: 600; }
+  .ltc-subida { color: #059669; }
+  .ltc-bajada { color: #dc2626; }
+  .cr-tiempo { font-size: 20px; font-weight: 700; color: #2563eb; margin: 4px 0; }
+  .ltc-conv { font-size: 15px; line-height: 1.8; margin-bottom: 8px; }
+  .ltc-total-linea { font-weight: 700; color: #1f2937; margin-top: 4px; }
+  .ltc-nota { display: block; color: #6b7280; font-size: 12px; margin-top: 4px; }
+  /* ---- Tema negro ---- */
+  body { background: #000; color: #f5f5f5; }
+  header { background: #0a0a0a; border-bottom: 1px solid #1f1f1f; }
+  header h1 { color: #fff; letter-spacing: 1px; }
+  .card { background: #0d0d0d; border: 1px solid #1f1f1f; box-shadow: none; }
+  h2 { color: #fff; }
+  label { color: #bdbdbd; }
+  input, select, textarea { background: #151515; color: #f5f5f5; border: 1px solid #2a2a2a; }
+  input::placeholder, textarea::placeholder { color: #666; }
+  input[type="date"], input[type="datetime-local"] { color-scheme: dark; }
+  .caja { background: #151515; border: 1px solid #1f1f1f; }
+  .caja small, .item small, .vacio, .ltc-nota { color: #8a8a8a; }
+  .item { border-bottom: 1px solid #1f1f1f; }
+  .filtros button { background: #1a1a1a; color: #ddd; }
+  .filtros button.activo { background: #2563eb; color: #fff; }
+  button { background: #2563eb; }
+  button.secundario { background: #262626; color: #f5f5f5; }
+  .positivo, .ltc-subida { color: #22c55e; }
+  .negativo, .ltc-bajada { color: #ef4444; }
+  .ltc-total-linea { color: #fff; }
+  .cr-tiempo { color: #60a5fa; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SarterinhoKing</h1>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>Cuentas regresivas</h2>
+    <label>Nombre
+      <input type="text" id="cr-nombre" placeholder="Ej: Renovar suscripción">
+    </label>
+    <label>Fecha y hora
+      <input type="datetime-local" id="cr-fecha">
+    </label>
+    <button id="cr-agregar">Agregar cuenta regresiva</button>
+    <small id="cr-aviso" class="ltc-nota"></small>
+    <div id="cr-lista"></div>
+  </div>
+
+  <div class="card">
+    <h2>Dólar en pesos (COP)</h2>
+    <div class="ltc-precio">
+      <strong id="usd-precio">Cargando...</strong>
+      <span id="usd-cambio"></span>
+    </div>
+    <small id="usd-hora" class="ltc-nota"></small>
+    <small class="ltc-nota">Referencia. Puede diferir de la tasa de tu banco o casa de cambio.</small>
+  </div>
+
+  <div class="card">
+    <h2>Precio de LTC (Litecoin)</h2>
+    <div class="ltc-precio">
+      <strong id="ltc-precio">Cargando...</strong>
+      <span id="ltc-cambio"></span>
+    </div>
+    <small id="ltc-hora" class="ltc-nota"></small>
+    <small class="ltc-nota">Informativo. No es consejo de inversión.</small>
+  </div>
+
+  <div class="card">
+    <h2>LTC en pesos y dólares</h2>
+    <div id="ltc-conv-precio" class="ltc-conv">Cargando precio...</div>
+    <label>Cuántos LTC tienes
+      <input type="number" id="ltc-cantidad" min="0" step="any" value="1">
+    </label>
+    <small class="ltc-nota">Precios de referencia. Pueden diferir de tu exchange.</small>
+  </div>
+
+  <div class="card">
+    <h2>Resumen</h2>
+    <div class="resumen">
+      <div class="caja">
+        <small>Dinero real: ingresos</small>
+        <strong class="positivo" id="real-ingresos">0</strong>
+      </div>
+      <div class="caja">
+        <small>Dinero real: gastos</small>
+        <strong class="negativo" id="real-gastos">0</strong>
+      </div>
+      <div class="caja">
+        <small>Balance real</small>
+        <strong id="real-balance">0</strong>
+      </div>
+      <div class="caja">
+        <small>DonutSMP (solo registro, no suma)</small>
+        <strong id="donut-balance">0</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nuevo movimiento</h2>
+    <label>Fecha
+      <input type="date" id="fecha">
+    </label>
+    <div class="row">
+      <label>Tipo
+        <select id="tipo">
+          <option value="ingreso">Ingreso</option>
+          <option value="gasto">Gasto</option>
+        </select>
+      </label>
+      <label>Moneda
+        <select id="moneda">
+          <option value="real">Dinero real</option>
+          <option value="donut">DonutSMP</option>
+        </select>
+      </label>
+    </div>
+    <label>Monto
+      <input type="number" id="monto" min="0" step="any" placeholder="0">
+    </label>
+    <label>Categoría
+      <input type="text" id="categoria" placeholder="Ej: Venta, compra, cripto, etc.">
+    </label>
+    <label>Nota (opcional)
+      <textarea id="nota" rows="2" placeholder="Detalles"></textarea>
+    </label>
+    <button id="guardar">Guardar movimiento</button>
+  </div>
+
+  <div class="card">
+    <h2>Movimientos</h2>
+    <div class="filtros">
+      <button class="activo" data-filtro="todos">Todos</button>
+      <button data-filtro="real">Real</button>
+      <button data-filtro="donut">DonutSMP</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+
+  <div class="card">
+    <h2>Copia de seguridad</h2>
+    <button class="secundario" id="exportar">Exportar a archivo (.json)</button>
+  </div>
+
+</main>
+
+<script>
+  const CLAVE = "mi_registro_datos";
+  let movimientos = [];
+  let filtroActual = "todos";
+
+  function hoyLocal() {
+    const d = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function cargar() {
+    try {
+      movimientos = JSON.parse(localStorage.getItem(CLAVE)) || [];
+    } catch (e) {
+      movimientos = [];
+    }
+  }
+
+  function guardarDatos() {
+    localStorage.setItem(CLAVE, JSON.stringify(movimientos));
+  }
+
+  function formatear(n, moneda) {
+    const valor = Number(n).toLocaleString("es-CO", { maximumFractionDigits: 2 });
+    return moneda === "real" ? "$" + valor : valor + " DS";
+  }
+
+  function calcular() {
+    let realIng = 0, realGas = 0, registrosDonut = 0;
+    movimientos.forEach(m => {
+      const monto = Number(m.monto);
+      if (m.moneda === "real") {
+        if (m.tipo === "ingreso") realIng += monto; else realGas += monto;
+      } else {
+        // Los movimientos de DonutSMP solo se registran; no suman ni restan nada
+        registrosDonut++;
+      }
+    });
+    document.getElementById("real-ingresos").textContent = formatear(realIng, "real");
+    document.getElementById("real-gastos").textContent = formatear(realGas, "real");
+    document.getElementById("real-balance").textContent = formatear(realIng - realGas, "real");
+    document.getElementById("donut-balance").textContent = registrosDonut + (registrosDonut === 1 ? " registro" : " registros");
+  }
+
+  function renderizar() {
+    const lista = document.getElementById("lista");
+    const filtrados = movimientos
+      .filter(m => filtroActual === "todos" || m.moneda === filtroActual)
+      .slice()
+      .sort((a, b) => b.fecha.localeCompare(a.fecha));
+
+    if (filtrados.length === 0) {
+      lista.innerHTML = '<div class="vacio">Todavía no hay movimientos.</div>';
+    } else {
+      lista.innerHTML = filtrados.map(m => `
+        <div class="item">
+          <div>
+            <strong class="${m.tipo === 'ingreso' ? 'positivo' : 'negativo'}">
+              ${m.tipo === 'ingreso' ? '+' : '-'} ${formatear(m.monto, m.moneda)}
+            </strong>
+            <div>${escapar(m.categoria || "Sin categoría")}</div>
+            <small>${m.fecha} · ${m.moneda === 'real' ? 'Real' : 'DonutSMP'}${m.nota ? ' · ' + escapar(m.nota) : ''}</small>
+          </div>
+          <button class="peligro" data-borrar="${m.id}">Borrar</button>
+        </div>
+      `).join("");
+    }
+    calcular();
+  }
+
+  function escapar(texto) {
+    const div = document.createElement("div");
+    div.textContent = texto;
+    return div.innerHTML;
+  }
+
+  function guardar() {
+    const monto = parseFloat(document.getElementById("monto").value);
+    if (isNaN(monto) || monto < 0) {
+      alert("Escribe un monto válido.");
+      return;
+    }
+    movimientos.push({
+      id: Date.now().toString(),
+      fecha: document.getElementById("fecha").value || hoyLocal(),
+      tipo: document.getElementById("tipo").value,
+      moneda: document.getElementById("moneda").value,
+      monto: monto,
+      categoria: document.getElementById("categoria").value.trim(),
+      nota: document.getElementById("nota").value.trim()
+    });
+    guardarDatos();
+    document.getElementById("monto").value = "";
+    document.getElementById("categoria").value = "";
+    document.getElementById("nota").value = "";
+    renderizar();
+  }
+
+  function eliminar(id) {
+    movimientos = movimientos.filter(m => m.id !== id);
+    guardarDatos();
+    renderizar();
+  }
+
+  // Borrar en dos toques (sin ventana emergente, que algunos navegadores bloquean)
+  document.getElementById("lista").addEventListener("click", e => {
+    const boton = e.target.closest("[data-borrar]");
+    if (!boton) return;
+    const id = boton.dataset.borrar;
+    if (boton.dataset.confirmar === "1") {
+      eliminar(id);
+    } else {
+      boton.dataset.confirmar = "1";
+      boton.textContent = "¿Seguro?";
+      setTimeout(() => {
+        if (boton.isConnected) {
+          boton.dataset.confirmar = "";
+          boton.textContent = "Borrar";
+        }
+      }, 3000);
+    }
+  });
+
+  function exportar() {
+    const blob = new Blob([JSON.stringify(movimientos, null, 2)], { type: "application/json" });
+    const enlace = document.createElement("a");
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = "mi_registro_respaldo.json";
+    enlace.click();
+  }
+
+  document.querySelectorAll(".filtros button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".filtros button").forEach(b => b.classList.remove("activo"));
+      btn.classList.add("activo");
+      filtroActual = btn.dataset.filtro;
+      renderizar();
+    });
+  });
+
+  document.getElementById("guardar").addEventListener("click", guardar);
+  document.getElementById("exportar").addEventListener("click", exportar);
+  document.getElementById("fecha").value = hoyLocal();
+
+  cargar();
+  renderizar();
+
+  // ---- Cuentas regresivas ----
+  const CLAVE_CR = "mis_cuentas_regresivas";
+  let regresivas = [];
+  try {
+    regresivas = JSON.parse(localStorage.getItem(CLAVE_CR)) || [];
+  } catch (e) {
+    regresivas = [];
+  }
+
+  function guardarRegresivas() {
+    localStorage.setItem(CLAVE_CR, JSON.stringify(regresivas));
+  }
+
+  function formatoTiempo(ms) {
+    if (ms <= 0) return "¡Llegó la fecha!";
+    const total = Math.floor(ms / 1000);
+    const dias = Math.floor(total / 86400);
+    const horas = Math.floor((total % 86400) / 3600);
+    const minutos = Math.floor((total % 3600) / 60);
+    const segundos = total % 60;
+    const pad = n => String(n).padStart(2, "0");
+    const textoDias = dias === 1 ? "1 día" : dias + " días";
+    return textoDias + " " + pad(horas) + ":" + pad(minutos) + ":" + pad(segundos);
+  }
+
+  function actualizarRegresivas() {
+    document.querySelectorAll(".cr-tiempo").forEach(el => {
+      const ms = new Date(el.dataset.fecha).getTime() - Date.now();
+      el.textContent = formatoTiempo(ms);
+    });
+  }
+
+  function renderRegresivas() {
+    const cont = document.getElementById("cr-lista");
+    if (regresivas.length === 0) {
+      cont.innerHTML = '<div class="vacio">Todavía no tienes cuentas regresivas.</div>';
+      return;
+    }
+    cont.innerHTML = regresivas.map(c => `
+      <div class="item">
+        <div>
+          <strong>${escapar(c.nombre)}</strong>
+          <div class="cr-tiempo" data-fecha="${c.fecha}">--</div>
+          <small>Fecha: ${new Date(c.fecha).toLocaleString("es-CO")}</small>
+        </div>
+        <button class="peligro" data-cr-borrar="${c.id}">Borrar</button>
+      </div>
+    `).join("");
+    actualizarRegresivas();
+  }
+
+  document.getElementById("cr-agregar").addEventListener("click", () => {
+    const nombre = document.getElementById("cr-nombre").value.trim();
+    const valor = document.getElementById("cr-fecha").value;
+    const aviso = document.getElementById("cr-aviso");
+    if (!nombre || !valor) {
+      aviso.textContent = "Escribe un nombre y una fecha.";
+      return;
+    }
+    regresivas.push({
+      id: Date.now().toString(),
+      nombre: nombre,
+      fecha: new Date(valor).toISOString()
+    });
+    guardarRegresivas();
+    document.getElementById("cr-nombre").value = "";
+    document.getElementById("cr-fecha").value = "";
+    aviso.textContent = "";
+    renderRegresivas();
+  });
+
+  document.getElementById("cr-lista").addEventListener("click", e => {
+    const boton = e.target.closest("[data-cr-borrar]");
+    if (!boton) return;
+    regresivas = regresivas.filter(c => c.id !== boton.dataset.crBorrar);
+    guardarRegresivas();
+    renderRegresivas();
+  });
+
+  renderRegresivas();
+  setInterval(actualizarRegresivas, 1000);
+
+  // ---- Dólar en COP ----
+  let ultimoDolarCOP = null;
+
+  async function actualizarDolar() {
+    const precioEl = document.getElementById("usd-precio");
+    const cambioEl = document.getElementById("usd-cambio");
+    const horaEl = document.getElementById("usd-hora");
+    try {
+      const respuesta = await fetch("https://open.er-api.com/v6/latest/USD");
+      if (!respuesta.ok) throw new Error("respuesta no válida");
+      const datos = await respuesta.json();
+      const cop = datos.rates.COP;
+
+      precioEl.textContent = "1 USD = $" + Math.round(cop).toLocaleString("es-CO") + " COP";
+
+      if (ultimoDolarCOP !== null) {
+        const diferencia = cop - ultimoDolarCOP;
+        if (diferencia > 0) {
+          cambioEl.textContent = "▲ sube " + Math.round(diferencia);
+          cambioEl.className = "ltc-subida";
+        } else if (diferencia < 0) {
+          cambioEl.textContent = "▼ baja " + Math.round(Math.abs(diferencia));
+          cambioEl.className = "ltc-bajada";
+        } else {
+          cambioEl.textContent = "= sin cambio";
+          cambioEl.className = "";
+        }
+      }
+      ultimoDolarCOP = cop;
+      horaEl.textContent = "Actualizado: " + new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      horaEl.textContent = "No se pudo actualizar el dólar. Reintentando...";
+    }
+  }
+
+  actualizarDolar();
+  setInterval(actualizarDolar, 300000);
+
+  // ---- Precio de LTC en vivo (CoinGecko, se actualiza cada 60 segundos) ----
+  let ultimoPrecioLTC = null;
+  let ultimoUSD = null;
+  let ultimoCOP = null;
+
+  function formatoMoneda(n, moneda) {
+    if (moneda === "COP") {
+      return "$" + Math.round(n).toLocaleString("es-CO") + " COP";
+    }
+    return "USD $" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function actualizarConversion() {
+    const cont = document.getElementById("ltc-conv-precio");
+    const cantidad = parseFloat(document.getElementById("ltc-cantidad").value) || 0;
+    if (ultimoUSD === null || ultimoCOP === null) {
+      cont.textContent = "Cargando precio...";
+      return;
+    }
+    cont.innerHTML = `
+      <div>1 LTC = ${formatoMoneda(ultimoUSD, "USD")}</div>
+      <div>1 LTC = ${formatoMoneda(ultimoCOP, "COP")}</div>
+      <div class="ltc-total-linea">${cantidad} LTC = ${formatoMoneda(ultimoUSD * cantidad, "USD")}</div>
+      <div class="ltc-total-linea">${cantidad} LTC = ${formatoMoneda(ultimoCOP * cantidad, "COP")}</div>
+    `;
+  }
+
+  document.getElementById("ltc-cantidad").addEventListener("input", actualizarConversion);
+
+  async function actualizarLTC() {
+    const precioEl = document.getElementById("ltc-precio");
+    const cambioEl = document.getElementById("ltc-cambio");
+    const horaEl = document.getElementById("ltc-hora");
+    try {
+      const respuesta = await fetch(
+        "https://api.coingecko.com/api/v3/simple/price?ids=litecoin&vs_currencies=usd,cop"
+      );
+      if (!respuesta.ok) throw new Error("respuesta no válida");
+      const datos = await respuesta.json();
+      const precio = datos.litecoin.usd;
+      ultimoUSD = precio;
+      ultimoCOP = datos.litecoin.cop;
+      actualizarConversion();
+
+      precioEl.textContent = "USD $" + precio.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      if (ultimoPrecioLTC !== null) {
+        const diferencia = precio - ultimoPrecioLTC;
+        if (diferencia > 0) {
+          cambioEl.textContent = "▲ sube " + diferencia.toFixed(2);
+          cambioEl.className = "ltc-subida";
+        } else if (diferencia < 0) {
+          cambioEl.textContent = "▼ baja " + Math.abs(diferencia).toFixed(2);
+          cambioEl.className = "ltc-bajada";
+        } else {
+          cambioEl.textContent = "= sin cambio";
+          cambioEl.className = "";
+        }
+      }
+      ultimoPrecioLTC = precio;
+      horaEl.textContent = "Actualizado: " + new Date().toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) {
+      horaEl.textContent = "No se pudo actualizar el precio. Reintentando...";
+    }
+  }
+
+  actualizarLTC();
+  setInterval(actualizarLTC, 60000);
+</script>
+
+</body>
+</html>
